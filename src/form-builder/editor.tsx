@@ -276,8 +276,10 @@ export function formBuilderPuckEditor(input: FormBuilderEditorOptions = {}): Puc
         failure: before?.failure ?? 'The preview could not be loaded.',
         async load(data, composed, locale, signal) {
           const base = before ? await before.load(data, composed, locale, signal) : data
-          if (!formIdsIn(base, composed).length) return base
-          const forms = new Map((await load()).map((f) => [f.id, f] as const))
+          // Also with no form to load: applyForms is what clears saved render props.
+          const forms = formIdsIn(base, composed).length
+            ? new Map((await load()).map((f) => [f.id, f] as const))
+            : new Map<string, PublicForm>()
           return applyForms(base, composed, forms, { pageId: '', action: DEFAULT_ACTION, preview: true })
         },
       },

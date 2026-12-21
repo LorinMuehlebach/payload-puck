@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { sanitizeRichTextHtml } from '../sanitize/html.js'
 import type { PublicFormField } from './types.js'
 
 /** No hooks: renders on the server and in the editor alike. The look comes from styles.ts. */
@@ -21,7 +22,8 @@ export function FieldInput({ field, formKey }: { field: PublicFormField; formKey
   </div>
   switch (field.type) {
     case 'message':
-      return <div className="pf-message" dangerouslySetInnerHTML={{ __html: field.html ?? '' }} />
+      // Cleaned again here: the definition is a render prop, and saved page data is untrusted.
+      return <div className="pf-message" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(field.html ?? '') }} />
     case 'textarea':
       return <label className="pf-field" htmlFor={id}>{label}<textarea {...common} rows={5} defaultValue={value} /></label>
     case 'checkbox':

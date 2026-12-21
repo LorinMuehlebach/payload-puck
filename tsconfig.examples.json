@@ -69,6 +69,15 @@
       "@delmaredigital/payload-puck/collection-data/editor": [
         "./src/collection-data/editor.ts"
       ],
+      "@delmaredigital/payload-puck/form-builder": [
+        "./src/form-builder/index.ts"
+      ],
+      "@delmaredigital/payload-puck/form-builder/config": [
+        "./src/form-builder/config.ts"
+      ],
+      "@delmaredigital/payload-puck/form-builder/editor": [
+        "./src/form-builder/editor.tsx"
+      ],
       "@/*": [
         "./examples/*"
       ]

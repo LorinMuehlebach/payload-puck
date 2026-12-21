@@ -36,7 +36,21 @@ export interface ApplyFormsOptions {
   preview?: boolean
 }
 
-/** A render-only copy of the data with each form block's definition filled in. */
+/**
+ * What the form blocks render from but never save. Saved page data is untrusted
+ * (GHSA-p58h-gw58-8m93): anyone who may save a page can store these props
+ * through the API, with HTML or a redirect of their choosing. So every one is
+ * overwritten here, and cleared on blocks that get no form, including hidden ones.
+ */
+const FORM_PROPS = { form: null, rest: undefined, hasSubmit: undefined, pageId: undefined, action: undefined, challengeUrl: undefined, preview: undefined }
+const FIELD_PROPS = { definition: null, formKey: undefined }
+const SUBMIT_PROPS = { submitLabel: undefined }
+
+/**
+ * A render-only copy of the data with each form block's definition filled in.
+ * Run it on every page with form blocks, also when no form loads: it is what
+ * clears saved render props.
+ */
 export function applyForms<T extends Data>(data: T, config: Pick<Config, 'components'>, forms: Map<string, PublicForm | null>, options: ApplyFormsOptions): T {
   const part = partFor(config.components)
   type Scope = { form: PublicForm; formKey: string }
@@ -45,10 +59,11 @@ export function applyForms<T extends Data>(data: T, config: Pick<Config, 'compon
     if (!record(value)) return value
     if (typeof value.type === 'string' && record(value.props)) {
       const block = value as unknown as ComponentData
-      if (isBlockHidden(block)) return value
+      // Hidden blocks render nothing and get no form, so nothing below them is filled in.
+      const hidden = isBlockHidden(block)
       if (marked(config, block.type, formBlock)) {
-        const form = forms.get(String(block.props.formId ?? '')) ?? null
-        if (!form) return { ...block, props: { ...block.props, form: null } }
+        const form = hidden ? null : forms.get(String(block.props.formId ?? '')) ?? null
+        if (!form) return { ...block, props: { ...(walk(block.props) as Rec), ...FORM_PROPS } }
         const inner: Scope = { form, formKey: String(block.props.id) }
         const props = walk(block.props, inner) as Rec
         // An empty slot shows the whole form; otherwise only the Field blocks placed count.
@@ -58,15 +73,17 @@ export function applyForms<T extends Data>(data: T, config: Pick<Config, 'compon
           hasSubmit: !empty && !!scanForm(block.props.content, part).firstSubmit, pageId: options.pageId, action: options.action,
           challengeUrl: block.props.proofOfWork === false ? undefined : options.challengeUrl, preview: options.preview } }
       }
-      if (scope && marked(config, block.type, fieldBlock)) {
+      const shownScope = hidden ? undefined : scope
+      if (marked(config, block.type, fieldBlock)) {
+        if (!shownScope) return { ...block, props: { ...block.props, ...FIELD_PROPS } }
         const name = String(block.props.name ?? '')
-        const definition = scope.form.fields.find((f) => f.name === name)
-        return { ...block, props: { ...block.props, definition: definition ?? null, formKey: scope.formKey } }
+        const definition = shownScope.form.fields.find((f) => f.name === name)
+        return { ...block, props: { ...block.props, definition: definition ?? null, formKey: shownScope.formKey } }
       }
-      if (scope && marked(config, block.type, submitBlock)) {
-        return { ...block, props: { ...block.props, submitLabel: scope.form.submitLabel } }
+      if (marked(config, block.type, submitBlock)) {
+        return { ...block, props: { ...block.props, ...(shownScope ? { submitLabel: shownScope.form.submitLabel } : SUBMIT_PROPS) } }
       }
-      return { ...block, props: walk(block.props, scope) }
+      return { ...block, props: walk(block.props, shownScope) }
     }
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v, scope)]))
   }

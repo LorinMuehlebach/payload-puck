@@ -1,6 +1,8 @@
 'use client'
 
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { sanitizeRichTextHtml } from '../sanitize/html.js'
+import { isSafeUrl } from '../sanitize/values.js'
 import { solveChallenge } from './solve.js'
 import type { FormConfirmation } from './types.js'
 
@@ -63,15 +65,16 @@ export function FormClient({ pageId, formKey, action, confirmation, children, in
         if (result.field) form.querySelector<HTMLElement>(`[name="${CSS.escape(result.field)}"]`)?.focus()
         return
       }
-      if (confirmation.type === 'redirect') { window.location.assign(confirmation.url); return }
+      // Checked again here: the confirmation is a render prop, and saved page data is untrusted.
+      if (confirmation.type === 'redirect' && isSafeUrl(confirmation.url)) { window.location.assign(confirmation.url); return }
       setState({ status: 'done' })
     } catch {
       setState({ status: 'idle', error: 'The form could not be sent. Check your connection and try again.' })
     }
   }
 
-  if (state.status === 'done' && confirmation.type === 'message') {
-    return <div role="status" className="prose max-w-none" dangerouslySetInnerHTML={{ __html: confirmation.html || '<p>Thank you.</p>' }} />
+  if (state.status === 'done') {
+    return <div role="status" className="prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(confirmation.type === 'message' ? confirmation.html : '') || '<p>Thank you.</p>' }} />
   }
   return <form ref={ref} onSubmit={onSubmit} onFocus={() => void prove()?.catch(() => {})} aria-busy={state.status === 'sending'}>
     {state.error && <p role="alert" className="rounded-md border border-destructive px-3 py-2 text-sm text-destructive">{state.error}</p>}

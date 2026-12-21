@@ -32,11 +32,10 @@ export async function resolveForms<T extends Data>(data: T, options: ResolveForm
   const { payload, config, now = new Date() } = options
   const stored = readFormBuilderConfig(payload)
   const ids = formIdsIn(data, config)
-  if (!ids.length) return data
-  if (ids.length > MAX_FORMS) warnOnce(`[payload-puck] form-builder: a page shows more than ${MAX_FORMS} forms; the rest show nothing.`)
-  options.onDependencies?.([stored.formsCollection])
-
   const forms = new Map<string, PublicForm | null>()
+  if (ids.length > MAX_FORMS) warnOnce(`[payload-puck] form-builder: a page shows more than ${MAX_FORMS} forms; the rest show nothing.`)
+  if (ids.length) options.onDependencies?.([stored.formsCollection])
+
   const context = { payload, user: null, now }
   await Promise.all(ids.slice(0, MAX_FORMS).map(async (id) => {
     // As a visitor, also in a preview: the page shows what visitors will get.
@@ -45,6 +44,7 @@ export async function resolveForms<T extends Data>(data: T, options: ResolveForm
     forms.set(id, doc ? await toPublicForm(doc, stored, context) : null)
   }))
 
+  // Also with no form to load: applyForms is what clears saved render props.
   return applyForms(data, config, forms, {
     pageId: String(options.pageId),
     action: options.action ?? DEFAULT_ACTION,
