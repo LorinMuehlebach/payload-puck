@@ -111,6 +111,21 @@
       "import": "./dist/collection-data/editor.js",
       "types": "./dist/collection-data/editor.d.ts",
       "default": "./dist/collection-data/editor.js"
+    },
+    "./form-builder": {
+      "import": "./dist/form-builder/index.js",
+      "types": "./dist/form-builder/index.d.ts",
+      "default": "./dist/form-builder/index.js"
+    },
+    "./form-builder/config": {
+      "import": "./dist/form-builder/config.js",
+      "types": "./dist/form-builder/config.d.ts",
+      "default": "./dist/form-builder/config.js"
+    },
+    "./form-builder/editor": {
+      "import": "./dist/form-builder/editor.js",
+      "types": "./dist/form-builder/editor.d.ts",
+      "default": "./dist/form-builder/editor.js"
     }
   },
   "files": [
