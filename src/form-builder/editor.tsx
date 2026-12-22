@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { createUsePuck, type ComponentConfig, type Data, type SlotComponent } from '@puckeditor/core'
 import type { PuckIntegration } from '../config/merge.js'
-import { configureEditor, preparePreview, type EditorSetup, type PreviewConfig } from '../editor/integration.js'
 import { applyForms, formIdsIn } from './apply.js'
 import { isEmptySlot, scanForm, type FormPart } from './scan.js'
 import { FieldBlock, FORM_COMPONENTS, FormBlock, FormFrame, SubmitBlock, SubmitButton,
@@ -259,37 +258,24 @@ export function formBuilderPuckEditor(input: FormBuilderEditorOptions = {}): Puc
   }
   // Keep the markers: resolveForms and the submit handler look for them.
   Object.assign(form, { [formBlock]: true }); Object.assign(field, { [fieldBlock]: true }); Object.assign(submit, { [submitBlock]: true })
-  /**
-   * Preview renders the editor's data without resolveForms. This gives it the
-   * forms, read as a visitor like the canvas, through the same fill step as the
-   * published page. The hook holds one loader, so an earlier integration's
-   * (Collection List's) runs first and this one works on its result.
-   */
-  const withFormPreview = (config: PreviewConfig): PreviewConfig => {
-    if (config.components.FormBuilderForm !== form) return config
-    const before = config[preparePreview]
-    return {
-      ...config,
-      [preparePreview]: {
-        renderConfig: before?.renderConfig,
-        loading: before?.loading ?? 'Loading the preview…',
-        failure: before?.failure ?? 'The preview could not be loaded.',
-        async load(data, composed, locale, signal) {
-          const base = before ? await before.load(data, composed, locale, signal) : data
-          // Also with no form to load: applyForms is what clears saved render props.
-          const forms = formIdsIn(base, composed).length
-            ? new Map((await load()).map((f) => [f.id, f] as const))
-            : new Map<string, PublicForm>()
-          return applyForms(base, composed, forms, { pageId: '', action: DEFAULT_ACTION, preview: true })
-        },
-      },
-    }
-  }
-  const integration: PuckIntegration & EditorSetup = {
+  return {
     name: 'form-builder',
     components: { FormBuilderForm: form, FormBuilderField: field, FormBuilderSubmit: submit },
     categories: { forms: { title: 'Forms', components: [...FORM_COMPONENTS] } },
-    [configureEditor]: withFormPreview,
-  }
-  return integration
+    /**
+     * Preview renders the editor's data without resolveForms. This gives it the
+     * forms, read as a visitor like the canvas, through the same fill step as the
+     * published page. Core runs it after earlier integrations' loaders
+     * (Collection List's), on the data they prepared.
+     */
+    preview: {
+      async load(data, { config }) {
+        // Also with no form to load: applyForms is what clears saved render props.
+        const forms = formIdsIn(data, config).length
+          ? new Map((await load()).map((f) => [f.id, f] as const))
+          : new Map<string, PublicForm>()
+        return applyForms(data, config, forms, { pageId: '', action: DEFAULT_ACTION, preview: true })
+      },
+    },
+  } satisfies PuckIntegration
 }
