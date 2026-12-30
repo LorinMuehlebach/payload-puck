@@ -83,7 +83,7 @@ On a page that is online in one language only, such as Twelfth Night, there is n
 
 The flags are emoji, from the locale code. The demo's English is `en-US`, so it gets 🇺🇸 by itself (`en-GB` would get 🇬🇧, `de-CH` 🇨🇭), and the label stays `EN`; only a site with two kinds of English shows `EN-US` and `EN-GB`. A plain code such as `de` gets a common guess (🇩🇪), and a site can name the country itself in `flags` (e.g. `{ de: 'CH' }`, in [`src/site.ts`](src/site.ts)), since a language is no country. Windows doesn't draw flag emoji: there the flag shows as two letters next to the label. Screen readers skip the flag and read the label.
 
-The menu's own words (for screen readers, and "Back" in levels) are settings of the block, so the header holds them per language.
+The menu's own words (for screen readers, and "Back" in levels) are settings of the block, so the header page holds them per language, like the rest of its content: the theatre is Riverside Theatre in English and Theater am Fluss in German.
 
 ### Settings only when they apply
 

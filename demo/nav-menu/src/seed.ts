@@ -171,8 +171,8 @@ let looksPage = ''
 
 /** The labels of the entries that are not pages; pages bring their own title per language. */
 const words: Record<Lang, Record<string, string>> = {
-  en: { visit: 'More', map: 'Map', aria: 'Main navigation', menu: 'Menu', close: 'Close menu', back: 'Back', submenu: 'Submenu', language: 'Language' },
-  de: { visit: 'Mehr', map: 'Karte', aria: 'Hauptnavigation', menu: 'Menü', close: 'Menü schliessen', back: 'Zurück', submenu: 'Untermenü', language: 'Sprache' },
+  en: { name: 'Riverside Theatre', visit: 'More', map: 'Map', aria: 'Main navigation', menu: 'Menu', close: 'Close menu', back: 'Back', submenu: 'Submenu', language: 'Language' },
+  de: { name: 'Theater am Fluss', visit: 'Mehr', map: 'Karte', aria: 'Hauptnavigation', menu: 'Menü', close: 'Menü schliessen', back: 'Zurück', submenu: 'Untermenü', language: 'Sprache' },
 }
 
 const mainItems = (w: Record<string, string>): NavItem[] => [
@@ -205,7 +205,7 @@ const headerData = (lang: Lang) => {
         gap: 24,
         customPadding: { top: 12, right: 24, bottom: 12, left: 24, unit: 'px' },
         content: [
-          block('Heading', { text: 'The Playhouse', level: 'h4' }),
+          block('Heading', { text: w.name, level: 'h4' }),
           block('NavMenu', {
             ...NAV_DEFAULTS,
             gap: '28px',
