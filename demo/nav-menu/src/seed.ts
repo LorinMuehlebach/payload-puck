@@ -26,6 +26,9 @@ await payload.create({
   data: { email: 'demo@example.com', password: 'demo' },
 })
 
+/** The site's English, as Payload knows it; `en` below is its short name in this script. */
+const ENGLISH = 'en-US'
+
 type Lang = 'en' | 'de'
 type Texts = { en: string; de?: string }
 
@@ -70,7 +73,7 @@ const page = async (
   const status = draft ? 'draft' : 'published'
   const doc = await payload.create({
     collection: 'pages',
-    locale: 'en',
+    locale: ENGLISH,
     draft,
     data: {
       title: titles.en,
@@ -278,7 +281,7 @@ looksPage = await page(
 // The header: one page, one menu, shown above every page. Saved in both languages for its texts.
 const header = await payload.create({
   collection: 'pages',
-  locale: 'en',
+  locale: ENGLISH,
   data: { title: 'Header', slug: HEADER_SLUG, puckData: headerData('en'), _status: 'published' } as never,
 })
 await payload.update({

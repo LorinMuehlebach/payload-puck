@@ -69,7 +69,7 @@ The current page and its section are marked (`aria-current="page"`). Submenus fo
 
 ### Two languages
 
-The demo has English and German, each published on its own (Payload's `localizeStatus`). The menu reads titles and addresses in the language of the visit, and leaves out what is not online in it: the German menu has no Twelfth Night.
+The demo has English (`en-US`) and German (`de`), each published on its own (Payload's `localizeStatus`). The menu reads titles and addresses in the language of the visit, and leaves out what is not online in it: the German menu has no Twelfth Night.
 
 ![The German menu with the More group open](images/desktop-group-de.png)
 
@@ -81,7 +81,7 @@ On a page that is online in one language only, such as Twelfth Night, there is n
 
 ![An English-only page: no language switch](images/language-only-en.png)
 
-The flags are emoji. A locale code with a country picks its flag by itself (`en-US` 🇺🇸, `en-GB` 🇬🇧, `de-CH` 🇨🇭). For a plain `en` or `de` the site names the country in `flags` (in [`src/site.ts`](src/site.ts): `{ en: 'GB', de: 'DE' }`), or the menu takes a common guess. A language is no country, so the choice stays with the site. Windows doesn't draw flag emoji: there the flag shows as two letters, next to the code or name. Screen readers skip the flag and read the label.
+The flags are emoji, from the locale code. The demo's English is `en-US`, so it gets 🇺🇸 by itself (`en-GB` would get 🇬🇧, `de-CH` 🇨🇭), and the label stays `EN`; only a site with two kinds of English shows `EN-US` and `EN-GB`. A plain code such as `de` gets a common guess (🇩🇪), and a site can name the country itself in `flags` (e.g. `{ de: 'CH' }`, in [`src/site.ts`](src/site.ts)), since a language is no country. Windows doesn't draw flag emoji: there the flag shows as two letters next to the label. Screen readers skip the flag and read the label.
 
 The menu's own words (for screen readers, and "Back" in levels) are settings of the block, so the header holds them per language.
 

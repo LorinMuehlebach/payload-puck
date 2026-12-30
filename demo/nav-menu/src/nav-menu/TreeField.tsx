@@ -4,6 +4,7 @@ import { FieldLabel } from '@puckeditor/core'
 import { useId, useMemo, useState, type DragEvent, type ReactNode } from 'react'
 import { useNavLanguages, useNavPages } from './context'
 import {
+  codeLabel,
   EXPANDING_KINDS,
   ITEM_KINDS,
   MAX_DEPTH,
@@ -143,7 +144,7 @@ const describe = (
     case 'languages':
       return {
         title:
-          languages?.locales.map(({ code }) => code.toUpperCase()).join(' · ') ||
+          languages?.locales.map(({ code }) => codeLabel(code, languages.locales)).join(' · ') ||
           TEXTS.languageSwitch,
         problem: languages && languages.locales.length > 1 ? undefined : TEXTS.oneLanguage,
       }

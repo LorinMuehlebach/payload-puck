@@ -117,6 +117,16 @@ const FLAG_COUNTRY: Record<string, string> = {
   uk: 'UA', ru: 'RU', tr: 'TR', ar: 'SA', he: 'IL', hu: 'HU', ro: 'RO',
 }
 
+/**
+ * A language's code as the menu shows it: `EN` for `en-US`, unless another language of the site is
+ * English too (`en-GB`); then the whole code, `EN-US`.
+ */
+export const codeLabel = (code: string, locales: { code: string }[]): string => {
+  const language = code.split(/[-_]/)[0]
+  const shared = locales.some((other) => other.code !== code && other.code.split(/[-_]/)[0] === language)
+  return (shared ? code : language).toUpperCase()
+}
+
 /** A country code as a flag emoji, e.g. `CH` as 🇨🇭; nothing for anything else. */
 export const flagEmoji = (country: string): string | undefined =>
   /^[a-z]{2}$/i.test(country)
@@ -330,7 +340,7 @@ export const resolveItems = (
         if (!languages || languages.locales.length < 2) return []
         const versions = versionsOf(languages, place.pathname) ?? {}
         const nameOf = ({ code, label: name }: NavLanguage) =>
-          item.show === 'name' ? name : code.toUpperCase()
+          item.show === 'name' ? name : codeLabel(code, languages.locales)
         const flagFor = ({ flag }: NavLanguage) => (item.flags && flag ? { flag } : {})
         // Nothing to switch to when the page is online in one language only.
         const online = languages.locales.filter(({ code }) => versions[code])
@@ -351,7 +361,7 @@ export const resolveItems = (
           const current = languages.locales.find(({ code }) => code === languages.current)
           return [
             {
-              label: current ? nameOf(current) : languages.current.toUpperCase(),
+              label: current ? nameOf(current) : codeLabel(languages.current, languages.locales),
               ...(current ? flagFor(current) : {}),
               ...switchItem,
               languageSwitch: 'dropdown',

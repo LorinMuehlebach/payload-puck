@@ -39,10 +39,10 @@ export default buildConfig({
   }),
   localization: {
     locales: [
-      { code: 'en', label: 'English' },
+      { code: 'en-US', label: 'English' },
       { code: 'de', label: 'Deutsch' },
     ],
-    defaultLocale: 'en',
+    defaultLocale: 'en-US',
     fallback: true,
   },
   admin: {
