@@ -1,11 +1,11 @@
 import config from '@payload-config'
+import { resolvePuckData } from '@delmaredigital/payload-puck/integrations'
 import { PageRenderer } from '@delmaredigital/payload-puck/render'
 import type { Data } from '@puckeditor/core'
 import { notFound } from 'next/navigation'
 import { getPayload, type Where } from 'payload'
-import { resolveNavMenus } from '../../../nav-menu'
 import { renderConfig } from '../../../render-config'
-import { HEADER_SLUG, NAV_PAGES, splitPath } from '../../../site'
+import { HEADER_SLUG, splitPath } from '../../../site'
 
 // Published pages as a visitor sees them. The header names other pages, so a change to one of
 // them shows here after the next request.
@@ -37,10 +37,14 @@ export default async function Page({ params }: { params: Params }) {
   ])
   if (!page?.puckData) notFound()
 
-  // The menus get the pages they name, published only, before anything is rendered.
-  const path = NAV_PAGES.pagePath(page as never, locale)
+  // payload-puck's integrations fill in their blocks before anything is rendered: the menus get
+  // the pages they name, as a visitor sees them, and which page is being visited.
   const resolve = (data: unknown) =>
-    resolveNavMenus(data as Data, { payload, locale, path, ...NAV_PAGES })
+    resolvePuckData(data as Data, {
+      payload,
+      locale,
+      page: { collection: 'pages', id: page.id },
+    })
   const [pageData, headerData] = await Promise.all([
     resolve(page.puckData),
     header?.puckData ? resolve(header.puckData) : undefined,

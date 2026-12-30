@@ -2,7 +2,7 @@
 
 A navigation block for payload-puck whose entries are the site's own pages, with a small theatre site to try it on, in English and German. It is shared for [#97](https://github.com/delmaredigital/payload-puck/issues/97), not as a pull request.
 
-Nothing in payload-puck is changed. The menu uses only the public API (`PuckIntegration`, `createColorPickerField`, `createFieldLayout`) and lives in [`src/nav-menu/`](src/nav-menu). Everything else in this folder is the demo site.
+Nothing in payload-puck is changed. The menu uses only the public API (`PuckIntegration`, `PuckServerIntegration`, `createColorPickerField`, `createFieldLayout`) and lives in [`src/nav-menu/`](src/nav-menu). Everything else in this folder is the demo site.
 
 ![The header menu on desktop, with the Shows dropdown open](images/desktop-dropdown.png)
 
@@ -10,7 +10,7 @@ Nothing in payload-puck is changed. The menu uses only the public API (`PuckInte
 
 ```sh
 cd demo/nav-menu
-pnpm demo:setup   # builds and packs payload-puck from this checkout, installs, seeds demo.db
+pnpm demo:setup   # builds and packs payload-puck from this checkout (0.20.0 from main), installs, seeds demo.db
 pnpm dev          # http://localhost:3200
 ```
 
@@ -99,27 +99,26 @@ The sidebar has three tabs: **Menu** (entries and the look per device), **Colour
 | File | What it does |
 | --- | --- |
 | [`src/nav-menu/integration.ts`](src/nav-menu/integration.ts) | `navMenuPuck()`: the block for the render config. It has no fields, so it runs on the server. |
-| [`src/nav-menu/editor.tsx`](src/nav-menu/editor.tsx) | `navMenuPuckEditor()`: the block with its fields, a Puck plugin that gives the canvas and page picker every page (drafts too), and `preview.load`, which gives the Preview what a visitor sees. |
-| [`src/nav-menu/resolve.ts`](src/nav-menu/resolve.ts) | `resolveNavMenus(data, { payload, locale, path })`: on the server, puts the pages a page's menus name into those menus' props. It reads published pages only, with the collection's read rules, so drafts stay out of the page and its cache. A page whose menus name no page costs no query. |
-| [`src/nav-menu/plugin.ts`](src/nav-menu/plugin.ts) | `navMenuPlugin()`: two endpoints for the editor, for signed-in users only, with their read rules. `?as=visitor` reads as a visitor, for the Preview. |
+| [`src/nav-menu/editor.tsx`](src/nav-menu/editor.tsx) | `navMenuPuckEditor()`: the block with its fields, and a Puck plugin that gives the canvas and page picker every page (drafts too). |
+| [`src/nav-menu/server.ts`](src/nav-menu/server.ts) | `navMenuServer()`, a `PuckServerIntegration` named like the editor's part: puts the pages a page's menus name into those menus' props, for the public page and for Preview. It reads them with payload-puck's `find`, so a visitor gets published pages only, and the page being shown from `page`, to mark its entry. The languages entry needs every page in every language, which `find` doesn't read, so that one keeps its own query. |
+| [`src/nav-menu/plugin.ts`](src/nav-menu/plugin.ts) | `navMenuPlugin()`: adds `navMenuServer` with `addServerIntegration`, and two endpoints for the editor's canvas and picker, for signed-in users only, with their read rules. |
 | [`src/nav-menu/NavMenu.tsx`](src/nav-menu/NavMenu.tsx), [`settings.ts`](src/nav-menu/settings.ts) | The client component and the CSS per look. |
 | [`src/nav-menu/TreeField.tsx`](src/nav-menu/TreeField.tsx), [`PagePicker.tsx`](src/nav-menu/PagePicker.tsx) | The outline and the page picker in the sidebar. |
 | [`src/nav-menu/items.ts`](src/nav-menu/items.ts) | The entries and how they resolve. For sites that cache pages: `navReferences` says which pages a page's menus name, and `changesMenus` / `refersTo` say whether saving a page can change them. The demo renders every request, so it doesn't use them. |
 | [`src/site.ts`](src/site.ts) | What only the site knows: a page's address per language, which pages to leave out (the header), and the flag of each language. |
-| [`src/app/(frontend)/[[...slug]]/page.tsx`](<src/app/(frontend)/[[...slug]]/page.tsx>) | The public page: header page plus page, each through `resolveNavMenus`. |
+| [`src/app/(frontend)/[[...slug]]/page.tsx`](<src/app/(frontend)/[[...slug]]/page.tsx>) | The public page: header page plus page, each through `resolvePuckData`, with the visited page as `page`. The config sets `renderConfig` in `createPuckPlugin`. |
 
-The data takes three ways to the same component:
+The data takes two ways to the same component:
 
-- **Public page:** `resolveNavMenus` fills a hidden `_nav` prop on the server.
-- **Preview:** `preview.load` fills the same prop from the endpoints with `as=visitor`.
+- **Public page and Preview:** `navMenuServer` fills a hidden `_nav` prop on the server, through `resolvePuckData`. Preview posts the edited page to payload-puck's endpoint, so it shows what a visitor would.
 - **Canvas:** the editor plugin provides every page through React context, because the canvas renders unsaved data and has no server pass.
 
 ## What payload-puck could take over
 
-These are the points from #97. The demo works around the first three:
+These are the points from #97:
 
-1. **One server function per integration.** Today the frontend route calls `resolveNavMenus` itself, next to any other integration's resolver.
-2. **The page being edited.** `fetcher.tsx` reads its id from the editor's address (`/admin/puck-editor/pages/<id>`), so the canvas and the Preview can mark the current entry.
+1. **One server function per integration.** *Done on main* (`PuckServerIntegration`, `resolvePuckData`). The demo uses it; its own resolver, the `as=visitor` endpoints and the browser loader for Preview are gone.
+2. **The page being edited.** Preview gets it now. The canvas still reads its id from the editor's address (`/admin/puck-editor/pages/<id>`) in `fetcher.tsx`, to mark the current entry.
 3. **A page's address.** `site.ts` builds addresses per language, which repeats what `previewUrl` already knows.
 4. **Page-tree as a source** (optional): an entry that follows a folder's published pages in tree order, in place of the slug-based Sub-pages entry.
 

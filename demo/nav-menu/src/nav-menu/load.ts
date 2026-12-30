@@ -49,12 +49,17 @@ export type LoadOptions = {
    * the rules allow without signing in.
    */
   user?: unknown
+  /**
+   * Reads the published pages in place of the add-on's own query: payload-puck's `find`, which
+   * applies the read rules of whoever the page is for and reports the collection for the cache.
+   */
+  read?: (query: { collection: string; select: typeof SELECT }) => Promise<{ docs: unknown[] }>
 }
 
 /** Every query with the collection's read rules, as the given user or as a visitor. */
 const asReader = (user: unknown) => ({ overrideAccess: false, user: (user ?? null) as never })
 
-const SELECT = { title: true, slug: true, isHomepage: true, createdAt: true } as const
+export const SELECT = { title: true, slug: true, isHomepage: true, createdAt: true } as const
 
 const slugOf = (page: NavPageDoc): string => (typeof page.slug === 'string' ? page.slug : '')
 
@@ -77,20 +82,22 @@ export const loadNavPages = async (
   payload: Payload,
   refs: NavReferences | undefined,
   { collection = 'pages', pagePath, hidden }: NavPagesOptions,
-  { locale, drafts = false, user }: LoadOptions = {},
+  { locale, drafts = false, user, read }: LoadOptions = {},
 ): Promise<NavPages | undefined> => {
   if (refs && !hasReferences(refs)) return undefined
 
   const find = (draft: boolean) =>
-    payload.find({
-      collection: collection as never,
-      ...(draft ? { draft: true } : { where: { _status: { equals: 'published' } } }),
-      select: SELECT as never,
-      depth: 0,
-      pagination: false,
-      ...(locale ? { locale: locale as never } : {}),
-      ...asReader(user),
-    })
+    read && !draft
+      ? read({ collection, select: SELECT })
+      : payload.find({
+          collection: collection as never,
+          ...(draft ? { draft: true } : { where: { _status: { equals: 'published' } } }),
+          select: SELECT as never,
+          depth: 0,
+          pagination: false,
+          ...(locale ? { locale: locale as never } : {}),
+          ...asReader(user),
+        })
 
   const [published, latest] = await Promise.all([find(false), drafts ? find(true) : null])
   const docsOf = (result: { docs: unknown[] }) => result.docs as NavPageDoc[]

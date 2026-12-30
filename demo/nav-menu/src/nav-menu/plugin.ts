@@ -1,12 +1,13 @@
+import { addServerIntegration } from '@delmaredigital/payload-puck/integrations'
 import type { Config, PayloadHandler } from 'payload'
 import { NAV_LANGUAGES_ENDPOINT, NAV_PAGES_ENDPOINT } from './items'
 import { loadNavLanguages, loadNavPages, type NavPagesOptions } from './load'
+import { navMenuServer } from './server'
 
 /**
- * The Payload side of the menu: two endpoints for the editor, with every page and its addresses per
- * language. The sidebar's page picker and the canvas read them with drafts, as the signed-in user
- * may read them. The editor's Preview asks with `as=visitor`: published pages, with the read rules
- * a visitor has, so it shows what the public page will.
+ * The Payload side of the menu: its part for payload-puck's `resolvePuckData` (published page and
+ * Preview), and two endpoints for the editor's canvas and page picker, with every page, drafts
+ * included, and its addresses per language, as the signed-in user may read them.
  */
 
 /** A language the site has, or none. Anything else is ignored rather than passed to a query. */
@@ -22,11 +23,10 @@ export const navMenuPlugin =
       (load: typeof loadNavPages | typeof loadNavLanguages): PayloadHandler =>
       async (req) => {
         if (!req.user) return Response.json({ error: 'Not signed in' }, { status: 401 })
-        const visitor = req.searchParams?.get('as') === 'visitor'
         const how = {
           locale: localeOf(req.payload.config, req.searchParams?.get('locale')),
-          drafts: !visitor,
-          user: visitor ? null : req.user,
+          drafts: true,
+          user: req.user,
         }
         const result =
           load === loadNavPages
@@ -36,12 +36,15 @@ export const navMenuPlugin =
         return Response.json(result ?? (load === loadNavPages ? {} : null))
       }
 
-    return {
-      ...config,
-      endpoints: [
-        ...(config.endpoints ?? []),
-        { path: NAV_PAGES_ENDPOINT, method: 'get', handler: endpoint(loadNavPages) },
-        { path: NAV_LANGUAGES_ENDPOINT, method: 'get', handler: endpoint(loadNavLanguages) },
-      ],
-    }
+    return addServerIntegration(
+      {
+        ...config,
+        endpoints: [
+          ...(config.endpoints ?? []),
+          { path: NAV_PAGES_ENDPOINT, method: 'get', handler: endpoint(loadNavPages) },
+          { path: NAV_LANGUAGES_ENDPOINT, method: 'get', handler: endpoint(loadNavLanguages) },
+        ],
+      },
+      navMenuServer(options),
+    )
   }

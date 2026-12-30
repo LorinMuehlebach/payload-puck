@@ -15,8 +15,8 @@ export const NAV_LANGUAGES_ENDPOINT = '/nav-menu/languages'
 export const MAX_DEPTH = 3
 
 /**
- * The hidden prop the pages of a menu travel in, from `resolveNavMenus` on the server or the
- * editor's Preview. The editor's canvas has none and reads them from the context instead.
+ * The hidden prop the pages of a menu travel in, filled on the server by `./server` for the public
+ * page and the editor's Preview. The editor's canvas has none and reads them from the context.
  */
 export const NAV_DATA_PROP = '_nav'
 

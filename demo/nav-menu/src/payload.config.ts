@@ -63,6 +63,8 @@ export default buildConfig({
   plugins: [
     createPuckPlugin({
       pagesCollection: 'pages',
+      // The config pages render with, so `resolvePuckData` and Preview can fill in the menus.
+      renderConfig: () => import('./render-config').then((m) => m.renderConfig),
       access: {
         read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
         create: ({ req }) => Boolean(req.user),
