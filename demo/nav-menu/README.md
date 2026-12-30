@@ -14,7 +14,7 @@ pnpm demo:setup   # builds and packs payload-puck from this checkout, installs, 
 pnpm dev          # http://localhost:3200
 ```
 
-Sign in at http://localhost:3200/admin as `admin@admin.ch` / `admin`. After a change to payload-puck itself, run `pnpm demo:setup` again; `pnpm seed` alone rebuilds the content.
+Sign in at http://localhost:3200/admin as `admin@admin.com` / `admin`. After a change to payload-puck itself, run `pnpm demo:setup` again; `pnpm seed` alone rebuilds the content.
 
 ## The demo site
 

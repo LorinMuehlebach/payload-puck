@@ -1,6 +1,6 @@
 /**
  * Fills demo.db with a small theatre site in English and German, like the shows of the Collection
- * List example: a sign-in (admin@admin.ch / admin), a header page with the main menu, a few pages
+ * List example: a sign-in (admin@admin.com / admin), a header page with the main menu, a few pages
  * per section, and a page that shows the other looks.
  *
  *   pnpm seed    (deletes and rebuilds everything)
@@ -23,7 +23,7 @@ for (const collection of ['pages', 'users'] as const) {
 }
 await payload.create({
   collection: 'users',
-  data: { email: 'admin@admin.ch', password: 'admin' },
+  data: { email: 'admin@admin.com', password: 'admin' },
 })
 
 /** The site's English, as Payload knows it; `en` below is its short name in this script. */
@@ -291,5 +291,5 @@ await payload.update({
   data: { title: 'Kopfzeile', puckData: headerData('de'), _status: 'published' } as never,
 })
 
-payload.logger.info(`Seeded: home ${home}. Sign in at /admin as admin@admin.ch / admin`)
+payload.logger.info(`Seeded: home ${home}. Sign in at /admin as admin@admin.com / admin`)
 process.exit(0)
