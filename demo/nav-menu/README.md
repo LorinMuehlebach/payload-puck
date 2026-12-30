@@ -37,15 +37,18 @@ The main menu is stored once, in the header page, and the frontend route draws t
 
 ![The outline in the sidebar](images/editor-outline.png)
 
-An editor builds the menu as an outline in the sidebar: up to three levels, moved by dragging or with the arrow buttons. There are five kinds of entry:
+An editor builds the menu as an outline in the sidebar: up to three levels, moved by dragging or with the arrow buttons. The demo uses four kinds of entry:
 
 - **Page:** picked by id. The label defaults to the page's title in the language of the visit. A renamed page, or one with a new slug, shows up in the menu without anyone touching it. An unpublished or deleted page drops out instead of leaving a dead link.
-- **Sub-pages:** the pages one level below a page, by slug, each as its own entry. "Sub-pages of Shows" lists every show; a new show appears by itself.
 - **Link:** an address typed in, such as another site, a `#anchor` or `mailto:`, optionally opening in a new tab.
 - **Group:** only a label, which opens its entries ("More" in the demo).
 - **Languages:** the current page in each language it is online in, as a dropdown or a row (`EN | DE`), by code or by name, optionally with flags.
 
 Pages and links can be shown as a button ("Tickets"), and any entry can be hidden on phones, tablets or desktops.
+
+In the header, every show and stage is a page entry of its own. Twelfth Night (English only) and King Lear (a draft) are entries too: the menus leave them out wherever they aren't online.
+
+The code also has a fifth kind, **Sub-pages**, which lists the pages one level below a page by their slug. The demo doesn't use it: as discussed in #97, page-tree's folders, in tree order, would be the better source for that.
 
 ![An entry's settings and the page picker, with the draft marked as not online](images/editor-picker.png)
 
@@ -113,14 +116,14 @@ The data takes three ways to the same component:
 
 ## What payload-puck could take over
 
-These are the points from #97. The demo works around each one:
+These are the points from #97. The demo works around the first three:
 
 1. **One server function per integration.** Today the frontend route calls `resolveNavMenus` itself, next to any other integration's resolver.
 2. **The page being edited.** `fetcher.tsx` reads its id from the editor's address (`/admin/puck-editor/pages/<id>`), so the canvas and the Preview can mark the current entry.
 3. **A page's address.** `site.ts` builds addresses per language, which repeats what `previewUrl` already knows.
+4. **Page-tree as a source** (optional): an entry that follows a folder's published pages in tree order, in place of the slug-based Sub-pages entry.
 
 ## Not in this demo
 
 - Menus stored in a collection of their own, as suggested in #97. Here the menu lives in a block on the header page.
-- Page-tree's order and folders.
 - A mega menu, a bottom tab bar, and a full-screen menu.

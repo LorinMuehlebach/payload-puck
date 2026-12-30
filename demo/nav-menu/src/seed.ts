@@ -104,8 +104,8 @@ const show = (slug: string, titles: Texts, stage: Texts, options: { draft?: bool
     `shows/${slug}`,
     titles,
     {
-      en: `${titles.en}, on the ${stage.en}. A page of its own, listed in the menu by the “Sub-pages of Shows” entry, without anyone adding it there.`,
-      de: `${titles.de ?? titles.en}, auf der ${stage.de}. Eine eigene Seite, die das Menü über den Eintrag «Unterseiten von Spielplan» zeigt, ohne dass sie jemand dort einträgt.`,
+      en: `${titles.en}, on the ${stage.en}. Rename this page or change its slug, and the menu follows: its entry points to the page, not to an address.`,
+      de: `${titles.de ?? titles.en}, auf der ${stage.de}. Wird die Seite umbenannt oder bekommt sie eine andere Adresse, folgt das Menü: Sein Eintrag zeigt auf die Seite, nicht auf eine Adresse.`,
     },
     options,
   )
@@ -123,29 +123,29 @@ const shows = await page(
   'shows',
   { en: 'Shows', de: 'Spielplan' },
   {
-    en: 'What is on this season. Each show is a page below this one.',
-    de: 'Was diese Saison läuft. Jede Vorstellung ist eine Seite unter dieser.',
+    en: 'What is on this season.',
+    de: 'Was diese Saison läuft.',
   },
 )
-await show('hamlet', { en: 'Hamlet', de: 'Hamlet' }, { en: 'Main Stage', de: 'Grossen Bühne' })
-await show('macbeth', { en: 'Macbeth', de: 'Macbeth' }, { en: 'Studio', de: 'Studiobühne' })
-await show('the-tempest', { en: 'The Tempest', de: 'Der Sturm' }, { en: 'Main Stage', de: 'Grossen Bühne' })
+const hamlet = await show('hamlet', { en: 'Hamlet', de: 'Hamlet' }, { en: 'Main Stage', de: 'Grossen Bühne' })
+const macbeth = await show('macbeth', { en: 'Macbeth', de: 'Macbeth' }, { en: 'Studio', de: 'Studiobühne' })
+const tempest = await show('the-tempest', { en: 'The Tempest', de: 'Der Sturm' }, { en: 'Main Stage', de: 'Grossen Bühne' })
 // Only in English: the German menu leaves it out.
-await show('twelfth-night', { en: 'Twelfth Night' }, { en: 'Studio', de: 'Studiobühne' })
+const twelfthNight = await show('twelfth-night', { en: 'Twelfth Night' }, { en: 'Studio', de: 'Studiobühne' })
 // A draft: listed in the editor, marked as not online, but on no public page.
-await show('king-lear', { en: 'King Lear (draft)', de: 'König Lear (Entwurf)' }, { en: 'Main Stage', de: 'Grossen Bühne' }, { draft: true })
+const kingLear = await show('king-lear', { en: 'King Lear (draft)', de: 'König Lear (Entwurf)' }, { en: 'Main Stage', de: 'Grossen Bühne' }, { draft: true })
 
 const stages = await page(
   'stages',
   { en: 'Stages', de: 'Bühnen' },
   { en: 'Two stages under one roof.', de: 'Zwei Bühnen unter einem Dach.' },
 )
-await page(
+const mainStage = await page(
   'stages/main-stage',
   { en: 'Main Stage', de: 'Grosse Bühne' },
   { en: '600 seats, for the big productions.', de: '600 Plätze, für die grossen Produktionen.' },
 )
-await page(
+const studio = await page(
   'stages/studio',
   { en: 'Studio', de: 'Studiobühne' },
   { en: '90 seats, close to the actors.', de: '90 Plätze, nah bei den Schauspielern.' },
@@ -176,9 +176,18 @@ const words: Record<Lang, Record<string, string>> = {
 }
 
 const mainItems = (w: Record<string, string>): NavItem[] => [
-  // A page with its sub-pages below it: new shows appear by themselves.
-  { kind: 'page', page: shows, items: [{ kind: 'children', page: shows, sort: 'created' }] },
-  { kind: 'page', page: stages, items: [{ kind: 'children', page: stages, sort: 'title' }] },
+  // Pages picked one by one, each with its own entries below it. Twelfth Night is only in English
+  // and King Lear only a draft: the menus leave out what is not online in the language of the visit.
+  {
+    kind: 'page',
+    page: shows,
+    items: [hamlet, macbeth, tempest, twelfthNight, kingLear].map((id): NavItem => ({ kind: 'page', page: id })),
+  },
+  {
+    kind: 'page',
+    page: stages,
+    items: [mainStage, studio].map((id): NavItem => ({ kind: 'page', page: id })),
+  },
   // A group is only a label; it can hold pages, links and further levels.
   {
     kind: 'group',
@@ -246,8 +255,8 @@ const looks = (lang: Lang): unknown[] => {
           gap: '28px',
           ariaLabel: de ? 'Seitenleiste' : 'Sidebar',
           items: [
-            { kind: 'page', page: shows, items: [{ kind: 'children', page: shows }] },
-            { kind: 'page', page: stages, items: [{ kind: 'children', page: stages }] },
+            { kind: 'page', page: shows, items: [hamlet, macbeth, tempest].map((id): NavItem => ({ kind: 'page', page: id })) },
+            { kind: 'page', page: stages, items: [mainStage, studio].map((id): NavItem => ({ kind: 'page', page: id })) },
             { kind: 'page', page: tickets },
           ],
         }),
