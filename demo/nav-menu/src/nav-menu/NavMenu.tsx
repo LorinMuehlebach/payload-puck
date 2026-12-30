@@ -323,7 +323,9 @@ export const NavMenu = ({ props, puck = {} }: { props: Props; puck?: NavPuck }) 
     const { overflow } = root.style
     root.style.overflow = 'hidden'
     returnFocus.current = false
-    panel.current?.querySelector<HTMLElement>('.nav-close')?.focus()
+    // Without `preventScroll` the browser scrolls the panel to the button while the drawer is still
+    // off screen: the drawer jumps in, and the slide then pushes it back.
+    panel.current?.querySelector<HTMLElement>('.nav-close')?.focus({ preventScroll: true })
     return () => {
       popover(panel.current, false)
       restore()
@@ -405,7 +407,7 @@ export const NavMenu = ({ props, puck = {} }: { props: Props; puck?: NavPuck }) 
       (entering
         ? submenu?.querySelector<HTMLElement>(':scope>.nav-back>.nav-back-button')
         : submenu?.parentElement?.querySelector<HTMLElement>(':scope>.nav-row>.nav-toggle')
-      )?.focus()
+      )?.focus({ preventScroll: true })
   }
 
   // After a link, focus belongs to the new page.
