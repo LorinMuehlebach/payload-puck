@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@source "../node_modules/@delmaredigital/payload-puck/dist";
+@source "./";
+
+/* Dark mode only with the .dark class (the editor's Preview toggle). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* payload-puck's theme colours, from its examples/styles/puck-theme.css. */
+:root {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #18181b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  color: var(--foreground);
+}
+
+/* The header page, shown above every page: one place for the main menu. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-menu a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Some air between the demo's sections. */
+main h1 {
+  margin-bottom: 8px;
+}
+main h3 {
+  margin-top: 40px;
+  margin-bottom: 4px;
+}

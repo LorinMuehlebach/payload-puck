@@ -1,0 +1,35 @@
+{
+  "name": "nav-menu-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pack:puck": "cd ../.. && pnpm install && pnpm build && pnpm pack && mv delmaredigital-payload-puck-*.tgz demo/nav-menu/payload-puck.tgz",
+    "demo:setup": "pnpm pack:puck && pnpm install && pnpm seed",
+    "css": "tailwindcss -i ./src/styles.css -o ./public/site.css",
+    "importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run ./src/seed.ts",
+    "dev": "pnpm css && cross-env NODE_OPTIONS=--no-deprecation next dev -p 3200",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@delmaredigital/payload-puck": "file:./payload-puck.tgz",
+    "@payloadcms/db-sqlite": "3.97.0",
+    "@payloadcms/next": "3.97.0",
+    "@payloadcms/ui": "3.97.0",
+    "@puckeditor/core": "0.24.3",
+    "@tailwindcss/cli": "^4.3.3",
+    "cross-env": "^7.0.3",
+    "graphql": "^16.8.1",
+    "next": "16.5.2",
+    "payload": "3.97.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.9",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.7.3"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules
+.next
+next-env.d.ts
+payload-puck.tgz
+pnpm-lock.yaml
+demo.db*
+public/site.css
+src/payload-types.ts
+media
+AGENTS.md
+*.tsbuildinfo
