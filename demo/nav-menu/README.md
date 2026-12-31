@@ -99,8 +99,8 @@ The sidebar has three tabs: **Menu** (entries and the look per device), **Colour
 | File | What it does |
 | --- | --- |
 | [`src/nav-menu/integration.ts`](src/nav-menu/integration.ts) | `navMenuPuck()`: the block for the render config. It has no fields, so it runs on the server. |
-| [`src/nav-menu/editor.tsx`](src/nav-menu/editor.tsx) | `navMenuPuckEditor()`: the block with its fields, and a Puck plugin that gives the canvas and page picker every page (drafts too). |
-| [`src/nav-menu/server.ts`](src/nav-menu/server.ts) | `navMenuServer()`, a `PuckServerIntegration` named like the editor's part: puts the pages a page's menus name into those menus' props, for the public page and for Preview. It reads them with payload-puck's `find`, so a visitor gets published pages only, and the page being shown from `page`, to mark its entry. The languages entry needs every page in every language, which `find` doesn't read, so that one keeps its own query. |
+| [`src/nav-menu/editor.tsx`](src/nav-menu/editor.tsx), [`fetcher.tsx`](src/nav-menu/fetcher.tsx) | `navMenuPuckEditor()`: the block with its fields, Preview's loading and failure messages, and a Puck plugin that gives the canvas and page picker every page (drafts too), in the language and with the page from `useEditorPage()`. |
+| [`src/nav-menu/server.ts`](src/nav-menu/server.ts) | `navMenuServer()`, a `PuckServerIntegration` named like the editor's part: puts the pages a page's menus name into those menus' props, for the public page and for Preview. It reads everything with payload-puck's `find`, so a visitor gets published pages only: the pages, the page being shown from `page` (to mark its entry), and for the languages entry the pages online in each language, one `find` per language. |
 | [`src/nav-menu/plugin.ts`](src/nav-menu/plugin.ts) | `navMenuPlugin()`: adds `navMenuServer` with `addServerIntegration`, and two endpoints for the editor's canvas and picker, for signed-in users only, with their read rules. |
 | [`src/nav-menu/NavMenu.tsx`](src/nav-menu/NavMenu.tsx), [`settings.ts`](src/nav-menu/settings.ts) | The client component and the CSS per look. |
 | [`src/nav-menu/TreeField.tsx`](src/nav-menu/TreeField.tsx), [`PagePicker.tsx`](src/nav-menu/PagePicker.tsx) | The outline and the page picker in the sidebar. |
@@ -111,14 +111,14 @@ The sidebar has three tabs: **Menu** (entries and the look per device), **Colour
 The data takes two ways to the same component:
 
 - **Public page and Preview:** `navMenuServer` fills a hidden `_nav` prop on the server, through `resolvePuckData`. Preview posts the edited page to payload-puck's endpoint, so it shows what a visitor would.
-- **Canvas:** the editor plugin provides every page through React context, because the canvas renders unsaved data and has no server pass.
+- **Canvas:** the editor plugin provides every page through React context, because the canvas renders unsaved data and has no server pass. `useEditorPage()` tells it which page is open and in which language.
 
 ## What payload-puck could take over
 
 These are the points from #97:
 
-1. **One server function per integration.** *Done on main* (`PuckServerIntegration`, `resolvePuckData`). The demo uses it; its own resolver, the `as=visitor` endpoints and the browser loader for Preview are gone.
-2. **The page being edited.** Preview gets it now. The canvas still reads its id from the editor's address (`/admin/puck-editor/pages/<id>`) in `fetcher.tsx`, to mark the current entry.
+1. **One server function per integration.** *Done on main* (`PuckServerIntegration`, `resolvePuckData`, `find` with `locale`, optional `preview.load`). The demo uses it for everything the public page and Preview show, the languages entry included; its own resolver, the `as=visitor` endpoints and the browser loader for Preview are gone.
+2. **The page being edited.** *Done on main* (`useEditorPage()`, #98). Preview gets it from the server, the canvas from the hook.
 3. **A page's address.** `site.ts` builds addresses per language, which repeats what `previewUrl` already knows.
 4. **Page-tree as a source** (optional): an entry that follows a folder's published pages in tree order, in place of the slug-based Sub-pages entry.
 

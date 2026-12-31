@@ -34,9 +34,7 @@ export const navMenuPuckEditor = ({
     },
   ],
   preview: {
-    // Never runs: the server's part of the same name prepares Preview. `load` is only here
-    // because the messages below need it.
-    load: (data) => data,
+    // The server's part of the same name prepares Preview; these are its messages.
     loading: 'Loading the menu’s pages …',
     failure: 'The menu could not load its pages.',
   },

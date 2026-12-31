@@ -5,24 +5,25 @@ import { loadNavLanguages, loadNavPages, SELECT, type NavPageDoc, type NavPagesO
 /**
  * The menu's part on the server, for payload-puck's `resolvePuckData`: it puts the pages a page's
  * menus name into those menus' props, for the published page and for the editor's Preview alike.
- * The pages are read with payload-puck's `find`, so as whoever the page is for: a visitor gets
- * published pages only, in the page's language.
+ * Every page is read with payload-puck's `find`, so as whoever the page is for: a visitor gets
+ * published pages only, and the languages entry links each page in the languages it is published
+ * in. `find` also tells the cache which collection the page depends on.
  */
 export const navMenuServer = (options: NavPagesOptions): PuckServerIntegration => ({
   // The name of the editor's part: Preview then asks the server instead of loading in the browser.
   name: 'nav-menu',
   blocks: ['NavMenu'],
-  async resolve(data, { payload, find, page, locale, user, draft, dependsOn }) {
+  async resolve(data, { payload, find, page, locale }) {
     const { collection = 'pages', pagePath, hidden } = options
-    // `find` reports the collection itself; the languages entry reads past it.
-    dependsOn(collection)
     const refs = navReferences([data])
     const read = ({ select }: { select: typeof SELECT }) =>
       find({ collection: collection as never, select, pagination: false, limit: 0 })
+    // The pages online in one language, for the languages entry.
+    const readIn = (other: string, select: typeof SELECT) =>
+      find({ collection: collection as never, select, pagination: false, limit: 0, locale: other })
     const [pages, languages, current] = await Promise.all([
       loadNavPages(payload, refs, options, { locale, read }),
-      // Every page in every language: more than `find` reads, so with the add-on's own query.
-      refs.languages ? loadNavLanguages(payload, options, { locale, user, drafts: draft }) : undefined,
+      refs.languages ? loadNavLanguages(payload, options, { locale, readIn }) : undefined,
       // The page being shown, for marking its entry: only where a visitor can see it.
       page?.collection === collection
         ? find({ collection: collection as never, where: { id: { equals: page.id } }, select: SELECT, limit: 1 })

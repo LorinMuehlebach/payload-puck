@@ -54,6 +54,11 @@ export type LoadOptions = {
    * applies the read rules of whoever the page is for and reports the collection for the cache.
    */
   read?: (query: { collection: string; select: typeof SELECT }) => Promise<{ docs: unknown[] }>
+  /**
+   * Reads the pages online in one language, for the languages entry: payload-puck's `find` with
+   * `locale`. Without it, the add-on reads all languages at once with its own query.
+   */
+  readIn?: (locale: string, select: typeof SELECT) => Promise<{ docs: unknown[] }>
 }
 
 /** Every query with the collection's read rules, as the given user or as a visitor. */
@@ -167,22 +172,57 @@ const nameOf = ({ code, label }: Localization['locales'][number], current: strin
   return typeof name === 'string' && name ? name : code.toUpperCase()
 }
 
+/** Every page's address in each language, from one read per language. */
+const versionsByLanguage = async (
+  localization: Localization,
+  { pagePath, hidden }: NavPagesOptions,
+  readIn: NonNullable<LoadOptions['readIn']>,
+): Promise<{ pages: Record<string, string>[]; home?: Record<string, string> }> => {
+  const codes = localization.locales.map(({ code }) => code)
+  const results = await Promise.all(codes.map((code) => readIn(code, SELECT)))
+  const byId = new Map<string, Record<string, string>>()
+  let homeId: string | undefined
+  results.forEach(({ docs }, index) => {
+    const code = codes[index]
+    for (const doc of docs as NavPageDoc[]) {
+      if (hidden?.(doc)) continue
+      const id = String(doc.id)
+      byId.set(id, { ...byId.get(id), [code]: pagePath(doc, code) })
+      if (doc.isHomepage) homeId = id
+    }
+  })
+  const home = homeId === undefined ? undefined : byId.get(homeId)
+  return { pages: [...byId.values()], ...(home ? { home } : {}) }
+}
+
 /**
- * Every page's address in each language it is online in, for a `languages` entry. One query, in
- * all languages at once. `undefined` when the site has one language.
+ * Every page's address in each language it is online in, for a `languages` entry. `undefined`
+ * when the site has one language.
  *
- * A page is online in a language when it is published there: with `localizeStatus` its status is
- * one per language, otherwise one for all. In the editor every language counts.
+ * With `readIn`, one read per language, each returning the pages online in it. Without, one query
+ * in all languages at once: a page is online in a language when it is published there (with
+ * `localizeStatus` its status is one per language, otherwise one for all), and in the editor
+ * every language counts.
  */
 export const loadNavLanguages = async (
   payload: Payload,
-  { collection = 'pages', pagePath, hidden, flags }: NavPagesOptions,
-  { locale, drafts = false, user }: LoadOptions = {},
+  options: NavPagesOptions,
+  { locale, drafts = false, user, readIn }: LoadOptions = {},
 ): Promise<NavLanguages | undefined> => {
+  const { collection = 'pages', pagePath, hidden, flags } = options
   const localization = localizationOf(payload)
   if (!localization) return undefined
   const main = localization.defaultLocale
   const current = locale ?? main
+  const locales = localization.locales.map((entry) => ({
+    code: entry.code,
+    label: nameOf(entry, current),
+    ...(flagOf(entry.code, flags) ? { flag: flagOf(entry.code, flags) } : {}),
+  }))
+
+  if (readIn) {
+    return { locales, current, ...(await versionsByLanguage(localization, options, readIn)) }
+  }
 
   const { docs } = await payload.find({
     collection: collection as never,
@@ -214,11 +254,7 @@ export const loadNavLanguages = async (
   }
 
   return {
-    locales: localization.locales.map((entry) => ({
-      code: entry.code,
-      label: nameOf(entry, current),
-      ...(flagOf(entry.code, flags) ? { flag: flagOf(entry.code, flags) } : {}),
-    })),
+    locales,
     current,
     pages,
     ...(home ? { home } : {}),
