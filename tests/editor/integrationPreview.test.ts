@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { baseConfig } from '../../src/config/index.js'
 import { resetIntegrationWarningsForTests, type IntegrationPreview, type PuckIntegration } from '../../src/config/merge.js'
 import { collectionDataPuckEditor } from '../../src/collection-data/editor.js'
-import { EditorLocale, previewLoaders, setupIntegrations } from '../../src/editor/integration.js'
+import { EditorLocale, previewLoaders, type PreviewConfig, setupIntegrations } from '../../src/editor/integration.js'
 import { PreviewModal } from '../../src/editor/components/PreviewModal.js'
 import { frameLoaded, previewPage } from '../helpers/previewFrame.js'
 
@@ -47,7 +47,7 @@ it('fills blocks from an add-on alongside Collection List, inside its records to
   vi.stubGlobal('fetch', async (url: string) => Response.json(url.endsWith('/fields')
     ? { sources: {} }
     : { rows: [[{ id: '1', values: { 'show.title': 'Hamlet' } }, { id: '2', values: { 'show.title': 'Lear' } }]] }))
-  const load = vi.fn<IntegrationPreview['load']>(async (data) => append(data, 'Signup', ' open'))
+  const load = vi.fn<NonNullable<IntegrationPreview['load']>>(async (data) => append(data, 'Signup', ' open'))
   const config = setup(collectionDataPuckEditor(), addOn('Signup', load))
   const data = page(
     { type: 'CollectionList', props: { id: 'list', source: 'shows', content: [
@@ -107,19 +107,21 @@ it('aborts on close, starts no later loader and shows default messages', async (
 })
 
 it('runs an integration once when it is given twice, and not at all when its blocks were skipped', () => {
+  // One without `load` only has texts, for the server's part
+  const loading = (config: PreviewConfig) => (config[previewLoaders] ?? []).filter(({ load }) => load)
   const collections = collectionDataPuckEditor()
   const forms = addOn('A', (data) => data)
-  expect(setup(collections, forms, collections, forms)[previewLoaders]).toHaveLength(2)
+  expect(loading(setup(collections, forms, collections, forms))).toHaveLength(2)
   // Another copy, and one whose block the host already has.
-  expect(setup(forms, addOn('A', (data) => data))[previewLoaders]).toHaveLength(1)
-  expect(setup(addOn('Heading', (data) => data))[previewLoaders]).toBeUndefined()
+  expect(loading(setup(forms, addOn('A', (data) => data)))).toHaveLength(1)
+  expect(loading(setup(addOn('Heading', (data) => data)))).toHaveLength(0)
 
   // A factory called twice wraps the same block in two integrations.
   const Signup = block('p')
   const signup = (): PuckIntegration => ({ name: 'signup', components: { Signup }, preview: { load: (data) => data } })
-  expect(setup(signup(), signup())[previewLoaders]).toHaveLength(1)
+  expect(loading(setup(signup(), signup()))).toHaveLength(1)
   const host = { ...baseConfig, components: { ...baseConfig.components, Signup } }
-  expect(setupIntegrations(host, [signup()])[previewLoaders]).toBeUndefined()
+  expect(loading(setupIntegrations(host, [signup()]))).toHaveLength(0)
 })
 
 it('shows the message of the loader that is running', async () => {
