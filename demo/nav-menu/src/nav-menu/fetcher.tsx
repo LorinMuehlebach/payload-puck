@@ -1,6 +1,6 @@
 'use client'
 
-import { useEditorPage } from '@delmaredigital/payload-puck/client'
+import { useEditorPage } from '@delmaredigital/payload-puck/editor-page'
 import { useAuth } from '@payloadcms/ui'
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavEditedPathContext, NavLanguagesContext, NavPagesContext } from './context'

@@ -10,7 +10,7 @@ Nothing in payload-puck is changed. The menu uses only the public API (`PuckInte
 
 ```sh
 cd demo/nav-menu
-pnpm demo:setup   # builds and packs payload-puck from this checkout (0.20.0 from main), installs, seeds demo.db
+pnpm demo:setup   # builds and packs payload-puck from this checkout (0.20.1), installs, seeds demo.db
 pnpm dev          # http://localhost:3200
 ```
 
@@ -117,8 +117,8 @@ The data takes two ways to the same component:
 
 These are the points from #97:
 
-1. **One server function per integration.** *Done on main* (`PuckServerIntegration`, `resolvePuckData`, `find` with `locale`, optional `preview.load`). The demo uses it for everything the public page and Preview show, the languages entry included; its own resolver, the `as=visitor` endpoints and the browser loader for Preview are gone.
-2. **The page being edited.** *Done on main* (`useEditorPage()`, #98). Preview gets it from the server, the canvas from the hook.
+1. **One server function per integration.** *Done in 0.20.0* (`PuckServerIntegration`, `resolvePuckData`, `find` with `locale`, optional `preview.load`). The demo uses it for everything the public page and Preview show, the languages entry included; its own resolver, the `as=visitor` endpoints and the browser loader for Preview are gone.
+2. **The page being edited.** *Done in 0.20.0* (`useEditorPage()` from `@delmaredigital/payload-puck/editor-page`, #98). Preview gets it from the server, the canvas from the hook.
 3. **A page's address.** `site.ts` builds addresses per language, which repeats what `previewUrl` already knows.
 4. **Page-tree as a source** (optional): an entry that follows a folder's published pages in tree order, in place of the slug-based Sub-pages entry.
 
