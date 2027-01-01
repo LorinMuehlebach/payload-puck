@@ -5,7 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.20.0] - 2026-12-30
+## [0.20.1] - 2027-01-01
+
+### Security
+
+- **A request could change built-in objects of the server, without signing in.** The plugin's own endpoints for saving pages merged what a request sent before Payload checked who sent it, and a prepared request could then set properties that every object in the server process has, until the next restart. What that leads to depends on the site and its other code. This affects every site with the built-in endpoints, which is the default, from 0.6.26 to 0.20.0. No settings change, and there's no migration. Thanks to Aditay Kumar for the report. (GHSA-cw28-3crc-2hwh)
+
+## [0.20.0] - 2026-12-31
 
 ### Added
 
@@ -15,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Collection List works with it by itself.** One call to `resolvePuckData` takes the place of `resolveCollectionData`, which stays for sites that use it.
 - `PuckEditor` takes `serverPreview`, for sites that show the editor on a page of their own. The admin view sets it.
 - **`preview.load` of an integration is optional.** If the server prepares Preview, keep only `loading` and `failure` for its messages.
+- **`useEditorPage()` tells a block or an editor plugin which page is open**, for example so that a menu can mark it: `{ collection, id, locale }` in the editor and its Preview, `undefined` on your site. It has an import path of its own, `@delmaredigital/payload-puck/editor-page`, which brings no editor code to your site. Thanks to [@LorinMuehlebach](https://github.com/LorinMuehlebach) for this one. ([#98](https://github.com/delmaredigital/payload-puck/pull/98))
 
 ## [0.19.0] - 2026-12-29
 
